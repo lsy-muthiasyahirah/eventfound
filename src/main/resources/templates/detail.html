@@ -1,0 +1,22 @@
+<h2>Detail Acara: <span th:text="${dana.namaAcara}"></span></h2>
+<p>Anggaran: Rp <span th:text="${dana.totalAnggaran}"></span></p>
+
+<div th:if="${dana.sumberDana == 'Harus Patungan'}">
+    <h3>Data Patungan</h3>
+    <form action="/tambah-patungan" method="POST">
+        <input type="hidden" name="idDana" th:value="${dana.id}">
+        <input type="text" name="nama" placeholder="Nama Orang">
+        <input type="number" name="jml" placeholder="Jumlah">
+        <button>Tambah Orang</button>
+    </form>
+    <ul>
+        <li th:each="p : ${listPatungan}">
+            <span th:text="${p.namaOrang}"></span> - Rp <span th:text="${p.jumlahBayar}"></span>
+            <button th:text="${p.sudahBayar ? 'Lunas' : 'Belum Bayar'}"></button>
+        </li>
+    </ul>
+</div>
+
+<h3>Catatan Pengeluaran</h3>
+<form action="/tambah-keluar" method="POST">
+    </form>

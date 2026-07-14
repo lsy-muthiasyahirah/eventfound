@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistem Pengelolaan Dana Acara</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f4f7fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .sidebar { background-color: #0a3d62; min-height: 100vh; width: 260px; position: fixed; top: 0; left: 0; padding-top: 20px; color: white; box-shadow: 4px 0 10px rgba(0,0,0,0.1); }
+        .sidebar .nav-link { color: #a4b0be; padding: 12px 20px; margin: 4px 15px; border-radius: 8px; transition: all 0.3s ease; }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active { background-color: #072b46; color: #ffffff; }
+        .main-content { margin-left: 260px; padding: 40px; }
+        .text-financial { color: #0a3d62; }
+        .btn-financial { background-color: #0a3d62; color: white; }
+        .btn-financial:hover { background-color: #072b46; color: white; }
+        .table-custom th { background-color: #eef2f5; color: #4a5568; font-weight: 600; border-bottom: 2px solid #cbd5e0; }
+    </style>
+</head>
+<body>
+    <div class="sidebar d-flex flex-column">
+        <div class="text-center mb-4 px-3">
+            <div class="display-5 text-white mb-2"><i class="bi bi-wallet-fill"></i></div>
+            <h4 class="fw-bold m-0">EventFund</h4>
+            <small style="color: #a4b0be;">Pengelolaan Dana</small>
+        </div>
+        <hr class="border-secondary mx-3">
+        <ul class="nav flex-column mb-auto">
+            <li class="nav-item"><a th:href="@{/dashboard}" class="nav-link active"><i class="bi bi-grid-1x2-fill me-2"></i> Dashboard</a></li>
+            <li class="nav-item"><a th:href="@{/profile}" class="nav-link"><i class="bi bi-person-circle me-2"></i> Profil Saya</a></li>
+        </ul>
+        <div class="mt-auto p-3">
+            <a th:href="@{/logout}" class="btn btn-danger w-100 fw-semibold"><i class="bi bi-box-arrow-left me-2"></i> Keluar</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="text-financial fw-bold mb-0">Dashboard Acara</h2>
+                <p class="text-muted small">Kelola anggaran dan patungan acara Anda di sini.</p>
+            </div>
+            <div class="text-end">
+                <span class="text-secondary small">Selamat datang,</span><br>
+                <span class="text-financial fw-bold fs-5" th:text="${username}">Nama User</span>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <a th:href="@{/input-dana}" class="btn btn-financial shadow-sm px-4 py-2 rounded-3">
+                <i class="bi bi-plus-circle me-2"></i> Buat Pengelolaan Dana Baru
+            </a>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-custom align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="py-3 px-4">Nama Acara</th>
+                                <th class="py-3">Tanggal</th>
+                                <th class="py-3">Deskripsi</th>
+                                <th class="py-3">Sumber Dana</th>
+                                <th class="py-3">Anggaran</th>
+                                <th class="py-3 text-center">Status</th>
+                                <th class="py-3">Sisa Dana</th>
+                                <th class="py-3 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="ac : ${listAcara}">
+                                <td class="px-4 fw-medium text-financial" th:text="${ac.namaAcara}"></td>
+                                
+                                <td class="text-muted small" th:text="${ac.tanggalAcara != null ? ac.tanggalAcara : '-'}"></td>
+                                
+                                <td class="text-muted small" th:text="${ac.deskripsiAcara}"></td>
+                                <td><i class="bi bi-cash-stack text-success me-1"></i> <span th:text="${ac.sumberDana}"></span></td>
+                                <td class="fw-semibold" th:text="'Rp ' + ${#numbers.formatDecimal(ac.danaDibutuhkan, 0, 'COMMA', 0, 'POINT')}"></td>
+                                <td class="text-center">
+                                    <span class="badge rounded-pill" th:classappend="${ac.statusDana == 'Harus Patungan'} ? 'bg-warning text-dark' : 'bg-info text-dark'" th:text="${ac.statusDana}"></span>
+                                </td>
+                                <td class="fw-semibold" th:classappend="${ac.sisaDana < 0} ? 'text-danger' : 'text-success'" th:text="'Rp ' + ${#numbers.formatDecimal(ac.sisaDana, 0, 'COMMA', 0, 'POINT')}"></td>
+                                
+                                <td class="text-center" style="min-width: 120px;">
+                                    <div th:if="${!ac.isSelesai}">
+                                        <a th:href="@{${ac.statusDana == 'Harus Patungan' ? '/patungan/' + ac.id : '/pengeluaran/' + ac.id}}" class="btn btn-sm btn-outline-primary rounded-3 px-3 mb-2 w-100 fw-semibold">
+                                            Kelola <i class="bi bi-arrow-right-short"></i>
+                                        </a>
+                                        <a th:href="@{'/dana/' + ${ac.id} + '/selesai'}" class="btn btn-sm btn-success rounded-3 px-3 w-100 fw-semibold shadow-sm" onclick="return confirm('Yakin ingin menyelesaikan acara ini? Jika diselesaikan, Anda tidak bisa lagi menambah patungan atau pengeluaran.');">
+                                            <i class="bi bi-check2-all"></i> Selesai
+                                        </a>
+                                    </div>
+                                    <div th:if="${ac.isSelesai}">
+                                        <span class="badge bg-secondary w-100 py-2"><i class="bi bi-lock-fill"></i> Telah Selesai</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(listAcara)}">
+                                <td colspan=\"8\" class="text-center text-muted py-5">Belum ada data acara.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
